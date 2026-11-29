@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Philosopher:wght@700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 /* Layout: a presentation of the game, no changelog. The square at night (hero) → the journey as hex steps →
-   four realms → the valleys and the range ruler → Skirmish → a felt dice tray → seals → the tutorial. One committed dark look. */
+   four realms → the valleys and the range ruler → Skirmish → a felt dice tray → seals → the tutorial and its aiming lesson.
+   One committed dark look. */
 :root {
   --night: #0c1222;
   --twilight: #172340;
@@ -269,6 +270,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .demo-text { display: grid; gap: 14px; min-width: 0; }
 .stops { padding-left: 22px; }
 .stops li::marker { color: var(--gold); font-weight: 700; }
+/* the battle lesson: the weapon on the deck, the aiming zone, the camera edges (phone frames, 20:9) */
+.lesson { display: grid; gap: 24px; margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+.lesson-text { display: grid; gap: 12px; max-width: 760px; }
+.lesson-text h3 { font-size: 2rem; color: var(--gold-hi); }
+.lesson-text p { color: var(--muted); }
+.lesson-steps { list-style: none; counter-reset: lesson; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; }
+.lesson-steps li { counter-increment: lesson; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.lesson-steps .frame img { aspect-ratio: 20 / 9; }
+.lesson-steps b { display: flex; align-items: center; gap: 10px; font: 700 var(--h3)/1.2 var(--display); }
+.lesson-steps b::before {
+  content: counter(lesson); flex: none; width: 30px; height: 34px; display: grid; place-items: center; font-size: .95rem;
+  background: var(--gold); color: var(--ink); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.lesson-steps span { color: var(--muted); font-size: .97rem; line-height: 1.45; }
 .status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 28px; margin: 44px 0 0; padding-top: 26px; border-top: 1px solid var(--line); }
 .status dt { font: 700 1.15rem/1.3 var(--display); color: var(--gold); margin-bottom: 6px; }
 .status dd { margin: 0; color: var(--muted); font-size: .97rem; }
@@ -311,7 +326,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .dice, .calls, .status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .feature, .demo, .realms { grid-template-columns: minmax(0, 1fr); }
+  .feature, .demo, .realms, .lesson-steps { grid-template-columns: minmax(0, 1fr); }
   .heart { grid-template-columns: minmax(0, 1fr); margin-top: 48px; padding-top: 32px; }
   .road, .valleys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .battle-facts { grid-template-columns: minmax(0, 1fr); }
@@ -564,7 +579,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <a class="zoom frame" href="img/full/battle-aim.jpg" data-cap="Наведення гармати в бою машин" data-cap-en="Aiming the cannon in a machine battle"><img src="img/battle-aim.jpg" alt="" loading="lazy" width="1600" height="900"></a>
       <div class="feature-text">
         <h3 data-en="You lay every shot yourself">Кожен постріл наводиш ти</h3>
-        <p data-en="Pick an enemy module, set the angle and the power, and follow the dotted path. Look around the battlefield freely before you fire.">Обери ворожий модуль, задай кут і силу, стеж за пунктиром траєкторії. Перед пострілом вільно оглядай поле бою.</p>
+        <p data-en="Pick an enemy module, set the angle and the power, and follow the dotted path. A finger in the middle of the screen lays the weapon, and near the edges it turns the camera, so you can look over the field before you fire.">Обери ворожий модуль, задай кут і силу, стеж за пунктиром траєкторії. Палець посередині екрана наводить зброю, а біля країв обертає камеру, тож поле бою можна оглянути ще до пострілу.</p>
       </div>
     </article>
     <div class="valleys">
@@ -740,11 +755,35 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <ol class="stops">
           <li data-en="A powder trap and your first throw of the dice">Порохова пастка й перший кидок кубика</li>
           <li data-en="A roadblock and a Skirmish">Застава на дорозі й «Сутичка»</li>
-          <li data-en="A raiders' wagon and a machine battle">Віз рейдерів і бій машин</li>
+          <li data-en="A raiders' wagon and a machine battle where you learn to aim">Віз рейдерів і бій машин, де вчишся наводити зброю</li>
         </ol>
         <p class="muted" data-en="The tutorial never touches your saved campaign, and everyone who plays it meets the same battles.">Навчання не зачіпає збережену кампанію, а бої в ньому для всіх однакові.</p>
       </div>
     </div>
+    <article class="lesson" id="aim-lesson">
+      <div class="lesson-text">
+        <h3 data-en="The first battle teaches aiming by touch">Перший бій учить наводити пальцем</h3>
+        <p data-en="Borin Powderfist points out the weapon right on your machine and marks the screen into two zones. Under each one a glowing fingertip shows the motion.">Борін Пороховий Кулак показує зброю просто на твоїй машині й розмічає екран на дві зони. Під кожною світиться кінчик пальця, що показує рух.</p>
+      </div>
+      <ol class="lesson-steps">
+        <li>
+          <a class="zoom frame" href="img/full/lesson-weapon.jpg" data-cap="Навчання в бою машин на телефоні: кільце й стрілка над гарматою на палубі" data-cap-en="The machine battle lesson on a phone: a ring and an arrow over the cannon on the deck"><img src="img/lesson-weapon.jpg" alt="" loading="lazy" width="1200" height="540"></a>
+          <b data-en="Tap the weapon">Торкнися зброї</b>
+          <span data-en="A gold ring and an arrow stay over the weapon on the deck until you start to aim.">Золоте кільце й стрілка стоять над зброєю на палубі, доки ти не почнеш наводити.</span>
+        </li>
+        <li>
+          <a class="zoom frame" href="img/full/lesson-aim.jpg" data-cap="Борін Пороховий Кулак пояснює наведення: золота рамка посередині екрана — зона зброї" data-cap-en="Borin Powderfist explains aiming: the gold frame in the middle of the screen is the weapon's zone"><img src="img/lesson-aim.jpg" alt="" loading="lazy" width="1200" height="540"></a>
+          <b data-en="The middle lays the weapon">Середина наводить зброю</b>
+          <span data-en="Drag inside the gold frame: sideways turns the weapon, and up or down changes its angle or pull.">Веди пальцем у золотій рамці: убік зброя повертається, а вгору чи вниз змінюється кут або натяг.</span>
+        </li>
+        <li>
+          <a class="zoom frame" href="img/full/lesson-camera.jpg" data-cap="Борін Пороховий Кулак пояснює камеру: краї екрана під синім серпанком обертають вид" data-cap-en="Borin Powderfist explains the camera: the edges of the screen under a blue haze turn the view"><img src="img/lesson-camera.jpg" alt="" loading="lazy" width="1200" height="540"></a>
+          <b data-en="The edges turn the camera">Краї обертають камеру</b>
+          <span data-en="Near the edges a finger turns the view of the field, and the weapon stays as you laid it.">Біля країв палець обертає вид на поле, а наведена зброя не зрушить з місця.</span>
+        </li>
+      </ol>
+      <p class="muted" data-en="After the lesson the zones stay as a light reminder that ticks off each motion you try and fades once you have tried both.">Після уроку зони лишаються легкою підказкою, яка ставить галочку за кожен спробуваний рух і згасає, щойно ти спробуєш обидва.</p>
+    </article>
     <dl class="status">
       <div><dt data-en="Genre">Жанр</dt><dd data-en="Turn-based fantasy strategy with a card battle and dice.">Покрокова фентезі-стратегія з картковим боєм і кубиками.</dd></div>
       <div><dt data-en="Platforms">Платформи</dt><dd data-en="Android. iOS is in development.">Android. iOS у розробці.</dd></div>
