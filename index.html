@@ -225,6 +225,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .shot-top { display: grid; gap: 4px; }
 .shot-top h4 { font-size: var(--h3); color: var(--gold-hi); }
 .shot-top p { color: var(--muted); font-size: .97rem; }
+/* the same school picks as above the card, closer to the field: either row switches both */
+.shot-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.shot-pick { min-height: 46px; padding: 6px; font-size: 1rem; }
+.shot-pick small { font-size: .75rem; }
 .shot-stage { position: relative; box-shadow: 0 0 0 1px var(--line); background: linear-gradient(#101a33, var(--twilight) 70%); }
 .shot-stage canvas { display: block; width: 100%; aspect-ratio: 12 / 5; touch-action: none; cursor: crosshair; }
 .shot-verdict { position: absolute; left: 14px; right: 14px; top: 10px; font: 700 1.1rem/1.3 var(--display); color: var(--text); text-shadow: 0 1px 4px rgba(0, 0, 0, .9); pointer-events: none; }
@@ -418,6 +422,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 @media (max-width: 500px) {
   .dice, .calls, .status { grid-template-columns: minmax(0, 1fr); }
   .heart-picks, .arsenal-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shot-picks { gap: 6px; }
+  .shot-pick { padding: 6px 2px; font-size: .8125rem; }
   .heart-card dl { gap: 18px; }
   .die { grid-template-rows: none; }
   .actions .btn { flex: 1 1 auto; }
@@ -612,6 +618,12 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <div class="shot-top">
           <h4 data-en="Shooting range">Стрільбище</h4>
           <p data-en="Drag across the field: up and down sets the angle, left and right the power. A stone wall stands in front of the enemy and takes three hits.">Веди по полю: вгору-вниз — кут, ліворуч-праворуч — сила. Перед ворогом стоїть кам’яний мур, який витримує три влучання.</p>
+        </div>
+        <div class="shot-picks" role="group" aria-label="Зброя">
+          <button type="button" class="arsenal-pick shot-pick" data-school="powder" aria-pressed="true" data-en="Cannon<small>Powder</small>">Гармата<small>Порох</small></button>
+          <button type="button" class="arsenal-pick shot-pick" data-school="growth" aria-pressed="false" data-en="Ballista<small>Growth</small>">Баліста<small>Ріст</small></button>
+          <button type="button" class="arsenal-pick shot-pick" data-school="dust" aria-pressed="false" data-en="Catapult<small>Ash</small>">Катапульта<small>Прах</small></button>
+          <button type="button" class="arsenal-pick shot-pick" data-school="sun" aria-pressed="false" data-en="Mortar<small>Sun</small>">Мортира<small>Сонце</small></button>
         </div>
         <div class="shot-stage">
           <canvas id="shot-canvas" role="img" aria-label="Стрільбище"></canvas>
