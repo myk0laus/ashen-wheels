@@ -181,8 +181,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* school weapons: pick a school, see the weapon it brings (the workshop's own model, glowing in the school's colour) */
 .arsenal {
   --school: var(--powder);
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto 1fr auto;
-  grid-template-areas: "look head" "look picks" "look card" "ruler ruler"; gap: 18px 40px; align-items: start;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto 1fr auto auto;
+  grid-template-areas: "look head" "look picks" "look card" "shot shot" "ruler ruler"; gap: 18px 40px; align-items: start;
   margin-top: 64px; padding-top: 44px; border-top: 1px solid var(--line);
 }
 .arsenal-head { grid-area: head; display: grid; gap: 14px; min-width: 0; }
@@ -213,9 +213,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rounds { display: grid; gap: 8px; }
 .rounds span { color: var(--muted); font-size: var(--small); }
 .rounds ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-.rounds li { padding: 4px 12px; border: 1px solid var(--line); background: var(--twilight); font-size: .95rem; }
-.rounds li b { color: var(--school); font-weight: 700; }
+.ammo { min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); background: var(--twilight); font-size: .95rem; text-align: left; }
+.ammo b { color: var(--school); font-weight: 700; }
+.ammo:hover { border-color: var(--school); }
+.ammo[aria-pressed="true"] { border-color: var(--school); background: var(--plate); box-shadow: inset 0 -2px 0 var(--school); }
+.ammo-note { color: var(--muted); font-size: var(--small); min-height: 1.4em; }
 .arsenal .ruler { grid-area: ruler; margin-top: 26px; }
+
+/* shooting range: one shot by the game's numbers, drawn on a canvas */
+.shot { grid-area: shot; display: grid; gap: 14px; margin-top: 26px; padding-top: 28px; border-top: 1px solid var(--line); min-width: 0; }
+.shot-top { display: grid; gap: 4px; }
+.shot-top h4 { font-size: var(--h3); color: var(--gold-hi); }
+.shot-top p { color: var(--muted); font-size: .97rem; }
+.shot-stage { position: relative; box-shadow: 0 0 0 1px var(--line); background: linear-gradient(#101a33, var(--twilight) 70%); }
+.shot-stage canvas { display: block; width: 100%; aspect-ratio: 12 / 5; touch-action: none; cursor: crosshair; }
+.shot-verdict { position: absolute; left: 14px; right: 14px; top: 10px; font: 700 1.1rem/1.3 var(--display); color: var(--text); text-shadow: 0 1px 4px rgba(0, 0, 0, .9); pointer-events: none; }
+.shot-verdict.good { color: var(--good); }
+.shot-verdict.bad { color: var(--bad); }
+.shot-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px 22px; align-items: center; }
+.shot-slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; min-width: 0; color: var(--muted); font-size: var(--small); }
+.shot-slider input { width: 100%; min-width: 0; accent-color: var(--school); }
+.shot-slider input:disabled { opacity: .45; }
+.shot-slider output { min-width: 6ch; text-align: right; font: 700 1.1rem/1 var(--display); color: var(--gold-hi); font-variant-numeric: lining-nums tabular-nums; }
+.shot-buttons { display: flex; gap: 8px; }
+.shot-buttons .btn { padding-inline: 22px; white-space: nowrap; }
 .weapon.chosen > span:first-child { color: var(--school); font-weight: 700; }
 .weapon.chosen .track { box-shadow: 0 0 0 1px var(--school); }
 .weapon.chosen.can .track i { background: var(--school); }
@@ -371,7 +392,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 @media (max-width: 860px) {
   .feature, .demo, .realms, .lesson-steps { grid-template-columns: minmax(0, 1fr); }
   .heart { grid-template-columns: minmax(0, 1fr); margin-top: 48px; padding-top: 32px; }
-  .arsenal { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "picks" "look" "card" "ruler"; margin-top: 48px; padding-top: 32px; }
+  .arsenal { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "picks" "look" "card" "shot" "ruler"; margin-top: 48px; padding-top: 32px; }
+  .shot-controls { grid-template-columns: minmax(0, 1fr); }
+  .shot-stage canvas { aspect-ratio: 8 / 5; }
+  .shot-buttons .btn { flex: 1 1 auto; }
   .arsenal-look { width: min(100%, 460px); justify-self: center; }
   .road, .valleys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .battle-facts { grid-template-columns: minmax(0, 1fr); }
@@ -520,9 +544,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <div class="rounds">
           <span data-en="Rounds">Набої</span>
           <ul>
-            <li data-en="Cannon shells <b>8 at the start</b>">Гарматні снаряди <b>8 на старті</b></li>
-            <li data-en="Explosive shells">Підривні ядра</li>
+            <li><button type="button" class="ammo" data-ammo="cannon_shells" aria-pressed="true" data-en="Cannon shells <b>8 at the start</b>">Гарматні снаряди <b>8 на старті</b></button></li>
+            <li><button type="button" class="ammo" data-ammo="cannon_shells_explosive" aria-pressed="false" data-en="Explosive shells">Підривні ядра</button></li>
           </ul>
+          <p class="ammo-note"></p>
         </div>
       </div>
       <div class="arsenal-card" data-school="growth" hidden>
@@ -538,10 +563,11 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <div class="rounds">
           <span data-en="Rounds">Набої</span>
           <ul>
-            <li data-en="Ballista bolts <b>8 at the start</b>">Болти до балісти <b>8 на старті</b></li>
-            <li data-en="Bomb bolts">Болти з бомбою</li>
-            <li data-en="Burning bolts">Палаючі болти</li>
+            <li><button type="button" class="ammo" data-ammo="ballista_bolts" aria-pressed="true" data-en="Ballista bolts <b>8 at the start</b>">Болти до балісти <b>8 на старті</b></button></li>
+            <li><button type="button" class="ammo" data-ammo="ballista_bolts_bomb" aria-pressed="false" data-en="Bomb bolts">Болти з бомбою</button></li>
+            <li><button type="button" class="ammo" data-ammo="ballista_bolts_fire" aria-pressed="false" data-en="Burning bolts">Палаючі болти</button></li>
           </ul>
+          <p class="ammo-note"></p>
         </div>
       </div>
       <div class="arsenal-card" data-school="dust" hidden>
@@ -557,10 +583,11 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <div class="rounds">
           <span data-en="Rounds">Набої</span>
           <ul>
-            <li data-en="Catapult stones <b>6 at the start</b>">Каміння для катапульти <b>6 на старті</b></li>
-            <li data-en="Blasting bombs">Підривні бомби</li>
-            <li data-en="Fire bombs">Запальні бомби</li>
+            <li><button type="button" class="ammo" data-ammo="catapult_stones" aria-pressed="true" data-en="Catapult stones <b>6 at the start</b>">Каміння для катапульти <b>6 на старті</b></button></li>
+            <li><button type="button" class="ammo" data-ammo="catapult_bombs_explosive" aria-pressed="false" data-en="Blasting bombs">Підривні бомби</button></li>
+            <li><button type="button" class="ammo" data-ammo="catapult_bombs_fire" aria-pressed="false" data-en="Fire bombs">Запальні бомби</button></li>
           </ul>
+          <p class="ammo-note"></p>
         </div>
       </div>
       <div class="arsenal-card" data-school="sun" hidden>
@@ -576,17 +603,35 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <div class="rounds">
           <span data-en="Rounds">Набої</span>
           <ul>
-            <li data-en="Mortar bombs <b>6 at the start</b>">Мортирні бомби <b>6 на старті</b></li>
+            <li><button type="button" class="ammo" data-ammo="mortar_bombs" aria-pressed="true" data-en="Mortar bombs <b>6 at the start</b>">Мортирні бомби <b>6 на старті</b></button></li>
           </ul>
+          <p class="ammo-note"></p>
+        </div>
+      </div>
+      <div class="shot" id="shot">
+        <div class="shot-top">
+          <h4 data-en="Shooting range">Стрільбище</h4>
+          <p data-en="Drag across the field: up and down sets the angle, left and right the power. A stone wall stands in front of the enemy and takes three hits.">Веди по полю: вгору-вниз — кут, ліворуч-праворуч — сила. Перед ворогом стоїть кам’яний мур, який витримує три влучання.</p>
+        </div>
+        <div class="shot-stage">
+          <canvas id="shot-canvas" role="img" aria-label="Стрільбище"></canvas>
+          <p class="shot-verdict" id="shot-verdict" aria-live="polite"></p>
+        </div>
+        <div class="shot-controls">
+          <label class="shot-slider" for="range"><span data-en="Distance">Дистанція</span><input id="range" type="range" min="0" max="5" step="1" value="2"><output id="shot-distance" for="range">24 м</output></label>
+          <label class="shot-slider" for="shot-angle"><span data-en="Angle">Кут</span><input id="shot-angle" type="range" min="-5" max="10" step="0.5" value="0"><output id="shot-angle-value" for="shot-angle">0°</output></label>
+          <label class="shot-slider" for="shot-power"><span data-en="Power">Сила</span><input id="shot-power" type="range" min="0" max="100" step="1" value="70"><output id="shot-power-value" for="shot-power">50 м/с</output></label>
+          <div class="shot-buttons">
+            <button class="btn quiet" id="shot-wall" type="button"></button>
+            <button class="btn" id="shot-fire" type="button"></button>
+          </div>
         </div>
       </div>
       <div class="ruler">
         <div class="ruler-top">
           <h4 data-en="Who can fire from here?">Хто дістане звідси?</h4>
           <div class="distance">
-            <label for="range" data-en="Distance">Дистанція</label>
-            <input id="range" type="range" min="0" max="5" step="1" value="2">
-            <output id="range-value" for="range">24 м</output>
+            <output id="range-value">24 м</output>
           </div>
         </div>
         <div class="weapon chosen" data-school="powder" data-min="0" data-max="28"><span data-en="Cannon, up to 28 m">Гармата, до 28 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
@@ -1301,6 +1346,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     all('.arsenal-pick').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.school === school)); });
     all('.arsenal-card').forEach(function (card) { card.hidden = card.dataset.school !== school; });
     all('.weapon').forEach(function (row) { row.classList.toggle('chosen', row.dataset.school === school); });
+    if (shot) shot.setSchool(school);
 
     function swap() {
       arsenalImage.src = 'img/weapon-' + school + '.png';
@@ -1343,6 +1389,646 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     });
   }
   range.addEventListener('input', showRange);
+
+  /* ---------- shooting range ----------
+     One shot by the game's own numbers: launch speed and elevation from Data/Combat/<weapon>.asset, the rounds' damage, speed
+     and splash from Data/Combat/Ammo, one gravity (GameShotBallistics.Gravity), reach 0–28 m direct and 20–40 m lobbing
+     (GameBattleRangeRules), a stone wall of two levels that takes three hits (GameBattleCoverPiece.DefaultStrength). The machines
+     and the wall are a side sketch at the game's scale (1.5 m cells); the flight itself is real. World units are metres. */
+  var shot = (function () {
+    var canvas = byId('shot-canvas');
+    if (!canvas || !canvas.getContext) return null;
+    var pen = canvas.getContext('2d');
+    var GRAVITY = 9.81;
+    var LENGTH = 4.5, WHEEL = .45, HULL = 3.45, DECK = HULL + .95;
+    var PIVOT = { x: -1.2, y: HULL + .55 };
+    // a stone wall a little taller than the hull, so that direct fire cannot drop onto the hull behind it (the game's cover shadow)
+    var WALL = { gap: 1.1, thick: .9, height: 3.6, strength: 3 };
+    var GUNS = {
+      powder: { mode: 'fixed', speed: [50, 50], elevation: [-5, 10], reach: [0, 28], damage: 5, reload: false, barrel: 1.3, start: [0, 1] },
+      growth: { mode: 'pull', speed: [24, 50], elevation: [-4, 14], reach: [0, 28], damage: 3.5, reload: false, barrel: 1.5, start: [1, .7] },
+      dust: { mode: 'lob', speed: [12, 22], elevation: [40, 70], reach: [20, 40], damage: 5, reload: true, barrel: 1.7, start: [55, .45] },
+      sun: { mode: 'lob', speed: [13, 24], elevation: [50, 78], reach: [20, 40], damage: 5, reload: false, barrel: 1, start: [62, .5] }
+    };
+    var AMMO = {
+      cannon_shells: { damage: 1, type: 'plain', splash: 0, radius: 0, speed: 1 },
+      cannon_shells_explosive: { damage: 1.1, type: 'blast', splash: .5, radius: 1.2, speed: .95 },
+      ballista_bolts: { damage: 1, type: 'plain', splash: 0, radius: 0, speed: 1 },
+      ballista_bolts_bomb: { damage: 1.35, type: 'blast', splash: .45, radius: 1.3, speed: .72 },
+      ballista_bolts_fire: { damage: .8, type: 'fire', splash: 0, radius: 0, speed: .92 },
+      catapult_stones: { damage: 1, type: 'plain', splash: 0, radius: 0, speed: 1 },
+      catapult_bombs_explosive: { damage: 1.25, type: 'blast', splash: .6, radius: 1.8, speed: .92 },
+      catapult_bombs_fire: { damage: .9, type: 'fire', splash: .35, radius: 1.4, speed: .95 },
+      mortar_bombs: { damage: 1, type: 'plain', splash: 0, radius: 0, speed: 1 }
+    };
+    var WORDS = {
+      uk: {
+        fire: 'Постріл!', flying: 'Летить…', reload: 'Перезарядка…',
+        wallTake: 'Прибрати мур', wallPut: 'Поставити мур', wallRebuild: 'Відбудувати мур',
+        parts: { hull: 'корпус', deck: 'зброю на палубі', wheels: 'колесо' },
+        hit: 'Влучання в {part}! Шкода {n}', wall: 'Удар у мур: він витримає ще {n} влучання',
+        wallDown: 'Мур розвалився! Корпус ворога відкритий', short: 'Недоліт: {n} м до машини', long: 'Переліт: {n} м за машиною',
+        near: 'Заблизько: навісна зброя стріляє з 20 м', far: 'Задалеко: пряма зброя дістає до 28 м',
+        blast: 'вибух на {r} м', burn: 'ціль горить', splashHit: 'вибух зачепив машину: шкода {n}', fireNear: 'вогонь зачепив машину: шкода {n}',
+        damage: 'Шкода {n}', blastNote: 'вибух {r} м, {s}% шкоди поруч', burnNote: 'підпалює ціль', burnNear: 'підпалює все за {r} м',
+        fullSpeed: 'повна швидкість', slower: 'швидкість {n}%', speed: ' м/с', meters: ' м', ours: 'Твоя машина', enemy: 'Ворог',
+        label: 'Стрільбище: {weapon}, {d} м, кут {a}°'
+      },
+      en: {
+        fire: 'Fire!', flying: 'In flight…', reload: 'Reloading…',
+        wallTake: 'Remove the wall', wallPut: 'Put up the wall', wallRebuild: 'Rebuild the wall',
+        parts: { hull: 'the hull', deck: 'the deck weapon', wheels: 'a wheel' },
+        hit: 'Hit on {part}! Damage {n}', wall: 'The shot hits the wall: it takes {n} more',
+        wallDown: 'The wall falls! The enemy hull is open', short: 'Short: {n} m before the machine', long: 'Long: {n} m past the machine',
+        near: 'Too close: lobbing weapons fire from 20 m', far: 'Too far: direct fire reaches 28 m',
+        blast: 'a {r} m blast', burn: 'the target burns', splashHit: 'the blast catches the machine: damage {n}', fireNear: 'the fire catches the machine: damage {n}',
+        damage: 'Damage {n}', blastNote: '{r} m blast, {s}% damage nearby', burnNote: 'sets the target on fire', burnNear: 'sets everything within {r} m on fire',
+        fullSpeed: 'full speed', slower: '{n}% speed', speed: ' m/s', meters: ' m', ours: 'Your machine', enemy: 'Enemy',
+        label: 'Shooting range: {weapon}, {d} m, angle {a}°'
+      }
+    };
+    var NAMES = { powder: ['гармата', 'the cannon'], growth: ['баліста', 'the ballista'], dust: ['катапульта', 'the catapult'], sun: ['мортира', 'the mortar'] };
+
+    var angleInput = byId('shot-angle'), powerInput = byId('shot-power'), fireButton = byId('shot-fire'), wallButton = byId('shot-wall');
+    var verdict = byId('shot-verdict');
+    var state = {
+      school: 'powder', ammo: { powder: 'cannon_shells', growth: 'ballista_bolts', dust: 'catapult_stones', sun: 'mortar_bombs' },
+      angle: 0, power: 1, distance: DISTANCES[range.value], wall: { up: true, hits: 0 },
+      path: null, flight: null, effects: [], burnUntil: 0, burnAt: null, shakeUntil: 0, reloadUntil: 0, said: null
+    };
+    var size = { w: 0, h: 0, ratio: 1 }, view = null, frame = 0, lastFrame = 0, drag = null;
+
+    function gun() { return GUNS[state.school]; }
+    function round() { return AMMO[state.ammo[state.school]]; }
+    function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
+    function words() { return WORDS[lang]; }
+    function num(value) { return String(Math.round(value * 10) / 10).replace('.', lang === 'uk' ? ',' : '.').replace('-', '−'); }
+    function fill(text, values) { return text.replace(/\{(\w+)\}/g, function (all, key) { return values[key]; }); }
+    function speedOf() {
+      var g = gun();
+      return (g.mode === 'fixed' ? g.speed[1] : g.speed[0] + (g.speed[1] - g.speed[0]) * state.power) * round().speed;
+    }
+    function gate() {
+      var g = gun();
+      return state.distance < g.reach[0] ? 'near' : state.distance > g.reach[1] ? 'far' : null;
+    }
+
+    /* the world: our nose at x = 0, the enemy's at the distance, the wall just in front of it */
+    function wallBox() {
+      if (!state.wall.up || state.wall.hits >= WALL.strength) return null;
+      var x1 = state.distance - WALL.gap;
+      return { what: 'wall', x0: x1 - WALL.thick, x1: x1, y0: 0, y1: WALL.height };
+    }
+    function enemyBoxes() {
+      var d = state.distance;
+      return [
+        { what: 'enemy', part: 'deck', x0: d + .95, x1: d + 2.85, y0: HULL, y1: DECK },
+        { what: 'enemy', part: 'hull', x0: d, x1: d + LENGTH, y0: .05, y1: HULL }
+      ];
+    }
+    function muzzle(radians) { return { x: PIVOT.x + Math.cos(radians) * gun().barrel, y: PIVOT.y + Math.sin(radians) * gun().barrel }; }
+    function at(origin, velocity, t) { return { x: origin.x + velocity.x * t, y: origin.y + velocity.y * t - GRAVITY * t * t / 2 }; }
+
+    // Liang–Barsky: where the segment a→b first enters the box (0..1), or −1.
+    function enter(a, b, box) {
+      var low = 0, high = 1, dx = b.x - a.x, dy = b.y - a.y;
+      var p = [-dx, dx, -dy, dy], q = [a.x - box.x0, box.x1 - a.x, a.y - box.y0, box.y1 - a.y];
+      for (var i = 0; i < 4; i++) {
+        if (p[i] === 0) { if (q[i] < 0) return -1; continue; }
+        var r = q[i] / p[i];
+        if (p[i] < 0) { if (r > high) return -1; if (r > low) low = r; }
+        else { if (r < low) return -1; if (r < high) high = r; }
+      }
+      return low;
+    }
+
+    function strike(a, b, boxes) {
+      var best = null;
+      boxes.forEach(function (box) {
+        var f = enter(a, b, { x0: box.x0 - .12, x1: box.x1 + .12, y0: box.y0 - .12, y1: box.y1 + .12 });
+        if (f >= 0 && (!best || f < best.f)) best = { f: f, what: box.what, part: box.part };
+      });
+      if (b.y <= 0 && a.y > 0) {
+        var ground = a.y / (a.y - b.y);
+        if (!best || ground < best.f) best = { f: ground, what: 'ground' };
+      }
+      if (!best) return null;
+      best.x = a.x + (b.x - a.x) * best.f;
+      best.y = Math.max(0, a.y + (b.y - a.y) * best.f);
+      return best;
+    }
+
+    function trace() {
+      var radians = state.angle * Math.PI / 180, speed = speedOf();
+      var origin = muzzle(radians), velocity = { x: Math.cos(radians) * speed, y: Math.sin(radians) * speed };
+      var boxes = enemyBoxes(), wall = wallBox();
+      if (wall) boxes.unshift(wall);
+      var step = 1 / 240, last = origin, points = [origin], apex = origin.y;
+      for (var t = step; t < 12; t += step) {
+        var next = at(origin, velocity, t);
+        apex = Math.max(apex, next.y);
+        var end = strike(last, next, boxes);
+        if (end) {
+          end.t = t - step + step * end.f;
+          if (end.part === 'hull' && end.y < WHEEL + .4) end.part = 'wheels';
+          points.push(end);
+          return { origin: origin, velocity: velocity, points: points, end: end, apex: apex };
+        }
+        points.push(next);
+        last = next;
+      }
+      return { origin: origin, velocity: velocity, points: points, end: { x: last.x, y: last.y, t: 12, what: 'ground' }, apex: apex };
+    }
+
+    function gapTo(point, box) {
+      var dx = Math.max(box.x0 - point.x, 0, point.x - box.x1), dy = Math.max(box.y0 - point.y, 0, point.y - box.y1);
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /* effects: particles and marks in metres */
+    function particles(x, y, count, colour, spread, lift, life, radius, weight) {
+      if (reduceMotion) return;
+      for (var i = 0; i < count; i++) {
+        state.effects.push({
+          kind: 'bit', x: x, y: y, vx: (Math.random() - .5) * 2 * spread, vy: lift * (.4 + Math.random() * .8), g: weight,
+          life: life * (.6 + Math.random() * .6), age: 0, r: radius * (.5 + Math.random()), colour: colour
+        });
+      }
+    }
+    function mark(kind, x, y, extra) {
+      var effect = { kind: kind, x: x, y: y, age: 0, life: kind === 'text' ? 1.3 : kind === 'ring' ? .5 : .35 };
+      for (var key in extra) effect[key] = extra[key];
+      state.effects.push(effect);
+    }
+
+    function land() {
+      var path = state.flight.path, end = path.end, g = gun(), r = round(), now = performance.now();
+      var hull = enemyBoxes()[1], damage = g.damage * r.damage;
+      var near = r.radius > 0 && end.what !== 'enemy' && gapTo(end, hull) <= r.radius;
+      var said = {};
+      state.flight = null;
+      if (end.what === 'enemy') {
+        said = { key: 'hit', part: end.part, n: damage, blast: r.type === 'blast' ? r.radius : 0, burn: r.type === 'fire', tone: 'good' };
+        mark('flash', end.x, end.y, { r: 1.4 });
+        mark('text', end.x, end.y + .6, { text: '−' + num(damage) });
+        particles(end.x, end.y, 10, '#f3d898', 3, 3, .5, .1, 6);
+        state.shakeUntil = now + 380;
+      } else if (end.what === 'wall') {
+        state.wall.hits++;
+        var left = WALL.strength - state.wall.hits;
+        said = left > 0 ? { key: 'wall', n: left } : { key: 'wallDown' };
+        particles(end.x, end.y, 12, '#a3a8b2', 3.5, 3.5, .8, .12, 9);
+        if (!left) {
+          var wallX = state.distance - WALL.gap - WALL.thick / 2;
+          particles(wallX, 1.4, 26, '#8c919b', 2.5, 4, 1.1, .2, 9);
+          particles(wallX, .4, 18, '#8a6f4e', 3, 2, 1.2, .25, 3);
+        }
+      } else {
+        var gap = end.x < hull.x0 ? hull.x0 - end.x : end.x - hull.x1;
+        said = { key: end.x < hull.x0 ? 'short' : 'long', n: Math.max(.1, gap) };
+        particles(end.x, 0, 16, '#8a6f4e', 2.2, 3.2, 1, .2, 6);
+      }
+      if (r.type === 'blast') mark('ring', end.x, end.y, { r: r.radius });
+      if (near) {
+        said[r.type === 'fire' ? 'fireNear' : 'splash'] = damage * r.splash;
+        if (r.type === 'fire') { state.burnUntil = now + 6000; state.burnAt = { x: clamp(end.x, hull.x0 + .3, hull.x1 - .3), y: 1.2 }; }
+      }
+      if (end.what === 'enemy' && r.type === 'fire') { state.burnUntil = now + 6000; state.burnAt = { x: end.x, y: end.y }; }
+      if (g.reload) {
+        state.reloadUntil = now + 1400;
+        setTimeout(function () { buttons(); }, 1450);
+      }
+      state.said = said;
+      state.path = trace();
+      speak();
+      buttons();
+    }
+
+    function fire() {
+      if (state.flight || performance.now() < state.reloadUntil) return;
+      var blocked = gate();
+      if (blocked) { state.said = { key: blocked, tone: 'bad' }; speak(); return; }
+      state.path = trace();
+      state.flight = { path: state.path, start: performance.now() };
+      state.said = null;
+      speak();
+      buttons();
+      if (reduceMotion) { land(); draw(); return; }
+      wake();
+    }
+
+    /* text */
+    function speak() {
+      var said = state.said, w = words();
+      verdict.className = 'shot-verdict' + (said && said.tone ? ' ' + said.tone : '');
+      if (!said) { verdict.textContent = ''; return; }
+      var parts = [];
+      if (said.key === 'hit') parts.push(fill(w.hit, { part: w.parts[said.part], n: num(said.n) }));
+      else if (said.key === 'wall') parts.push(fill(w.wall, { n: said.n }));
+      else if (said.key === 'short' || said.key === 'long') parts.push(fill(w[said.key], { n: num(said.n) }));
+      else parts.push(w[said.key]);
+      if (said.blast) parts.push(fill(w.blast, { r: num(said.blast) }));
+      if (said.burn) parts.push(w.burn);
+      if (said.splash) parts.push(fill(w.splashHit, { n: num(said.splash) }));
+      if (said.fireNear) parts.push(fill(w.fireNear, { n: num(said.fireNear) }));
+      verdict.textContent = parts.join(' · ');
+    }
+
+    function notes() {
+      var w = words();
+      all('.arsenal-card').forEach(function (card) {
+        var school = card.dataset.school, g = GUNS[school], r = AMMO[state.ammo[school]], note = card.querySelector('.ammo-note');
+        if (!note) return;
+        var parts = [fill(w.damage, { n: num(g.damage * r.damage) })];
+        if (r.type === 'blast') parts.push(fill(w.blastNote, { r: num(r.radius), s: Math.round(r.splash * 100) }));
+        if (r.type === 'fire') parts.push(r.radius ? fill(w.burnNear, { r: num(r.radius) }) : w.burnNote);
+        parts.push(r.speed === 1 ? w.fullSpeed : fill(w.slower, { n: Math.round(r.speed * 100) }));
+        note.textContent = parts.join(' · ');
+      });
+    }
+
+    function buttons() {
+      var w = words(), reloading = performance.now() < state.reloadUntil;
+      fireButton.textContent = state.flight ? w.flying : reloading ? w.reload : w.fire;
+      fireButton.disabled = !!state.flight || reloading;
+      wallButton.textContent = !state.wall.up ? w.wallPut : state.wall.hits >= WALL.strength ? w.wallRebuild : w.wallTake;
+    }
+
+    function outputs() {
+      var w = words();
+      byId('shot-angle-value').textContent = num(state.angle) + '°';
+      byId('shot-power-value').textContent = Math.round(speedOf()) + w.speed;
+      byId('shot-distance').textContent = state.distance + w.meters;
+      canvas.setAttribute('aria-label', fill(w.label, { weapon: NAMES[state.school][lang === 'en' ? 1 : 0], d: state.distance, a: num(state.angle) }));
+    }
+
+    // a new aim, distance, wall or round: the dotted path again, and why the weapon may not fire from here
+    function aimed() {
+      if (!state.flight) state.path = trace();
+      var blocked = gate();
+      if (blocked) state.said = { key: blocked, tone: 'bad' };
+      else if (state.said && (state.said.key === 'near' || state.said.key === 'far')) state.said = null;
+      outputs();
+      speak();
+      buttons();
+      wake();
+    }
+
+    function setAim(angle, power) {
+      var g = gun();
+      state.angle = clamp(Math.round(angle * 2) / 2, g.elevation[0], g.elevation[1]);
+      state.power = g.mode === 'fixed' ? 1 : clamp(power, 0, 1);
+      angleInput.value = state.angle;
+      powerInput.value = Math.round(state.power * 100);
+      aimed();
+    }
+
+    function setSchool(school) {
+      var g = GUNS[school];
+      state.school = school;
+      state.flight = null;
+      state.effects = [];
+      state.burnUntil = state.shakeUntil = state.reloadUntil = 0;
+      state.said = null;
+      angleInput.min = g.elevation[0];
+      angleInput.max = g.elevation[1];
+      powerInput.disabled = g.mode === 'fixed';
+      setAim(g.start[0], g.start[1]);
+    }
+
+    /* drawing: shapes in metres (y up), words in pixels */
+    function goal() {
+      var left = -5.5, right = state.distance + LENGTH + 2.5;
+      var path = state.flight ? state.flight.path : state.path;
+      var top = Math.max(8.5, (path ? Math.min(path.apex, 60) : 0) + 2);
+      var scale = Math.min(size.w / (right - left), size.h * .84 / top);
+      return { s: scale, x: (size.w - (right - left) * scale) / 2 - left * scale, y: size.h * .87 };
+    }
+
+    function stepView(dt) {
+      var target = goal();
+      if (!view || reduceMotion) { view = target; return false; }
+      var k = Math.min(1, dt * 5);
+      view.s += (target.s - view.s) * k;
+      view.x += (target.x - view.x) * k;
+      view.y = target.y;
+      return Math.abs(target.s - view.s) > .002 * target.s || Math.abs(target.x - view.x) > .3;
+    }
+
+    function stepEffects(dt, now) {
+      if (state.burnUntil > now && state.burnAt && !reduceMotion) {
+        particles(state.burnAt.x + (Math.random() - .5) * .5, state.burnAt.y, 1, Math.random() < .5 ? '#ff9a3c' : '#ffd36b', .5, 2.4, .6, .16, -1.5);
+      }
+      state.effects = state.effects.filter(function (effect) {
+        effect.age += dt;
+        if (effect.kind === 'bit') {
+          effect.vy -= effect.g * dt;
+          effect.x += effect.vx * dt;
+          effect.y = Math.max(0, effect.y + effect.vy * dt);
+        }
+        return effect.age < effect.life;
+      });
+      return state.effects.length > 0;
+    }
+
+    function world() { pen.setTransform(size.ratio * view.s, 0, 0, -size.ratio * view.s, size.ratio * view.x, size.ratio * view.y); }
+    function screen() { pen.setTransform(size.ratio, 0, 0, size.ratio, 0, 0); }
+    function px(value) { return value / view.s; }
+    function box(x0, y0, x1, y1, fillColour, strokeColour) {
+      pen.fillStyle = fillColour;
+      pen.fillRect(x0, y0, x1 - x0, y1 - y0);
+      if (strokeColour) { pen.strokeStyle = strokeColour; pen.lineWidth = px(1.2); pen.strokeRect(x0, y0, x1 - x0, y1 - y0); }
+    }
+    function line(points, colour, width) {
+      pen.strokeStyle = colour;
+      pen.lineWidth = width;
+      pen.beginPath();
+      pen.moveTo(points[0], points[1]);
+      for (var i = 2; i < points.length; i += 2) pen.lineTo(points[i], points[i + 1]);
+      pen.stroke();
+    }
+
+    // a machine of three cells by two levels on two wheels; the banner flies from a pole at its back
+    function machine(x0, banner, shake) {
+      x0 += shake;
+      var pole = banner.back > 0 ? x0 + LENGTH - .3 : x0 + .3;
+      [x0 + .95, x0 + LENGTH - .95].forEach(function (x) {
+        pen.fillStyle = '#2a2017';
+        pen.beginPath(); pen.arc(x, WHEEL, WHEEL, 0, Math.PI * 2); pen.fill();
+        pen.strokeStyle = '#9a7a52'; pen.lineWidth = px(1.5); pen.stroke();
+        line([x - WHEEL * .7, WHEEL, x + WHEEL * .7, WHEEL], '#6d5336', px(1));
+        line([x, WHEEL - WHEEL * .7, x, WHEEL + WHEEL * .7], '#6d5336', px(1));
+      });
+      for (var cell = 0; cell < 3; cell++) {
+        for (var level = 0; level < 2; level++) {
+          var x = x0 + cell * 1.5, y = WHEEL + level * 1.5;
+          box(x, y, x + 1.5, y + 1.5, level ? '#86603b' : '#7a5634', '#4a3020');
+          line([x + .12, y + .12, x + 1.38, y + 1.38], '#5c3d24', px(1.4));
+          line([x + .12, y + 1.38, x + 1.38, y + .12], '#5c3d24', px(1.4));
+        }
+      }
+      line([pole, HULL, pole, HULL + 2.3], '#3b2a1c', px(2));
+      box(Math.min(pole, pole - banner.back * .9), HULL + 1.4, Math.max(pole, pole - banner.back * .9), HULL + 2.25, banner.colour);
+    }
+
+    function ourWeapon(colour) {
+      var radians = state.angle * Math.PI / 180, kind = state.school, g = gun();
+      pen.save();
+      pen.translate(PIVOT.x, PIVOT.y);
+      if (kind === 'dust') {
+        line([-.6, -.55, 0, 0, .6, -.55], '#5c3d24', px(3));
+        pen.rotate(radians);
+        box(0, -.09, g.barrel, .09, '#8a6440', '#4a3020');
+        pen.fillStyle = '#4a3020';
+        pen.beginPath(); pen.arc(g.barrel, .1, .22, Math.PI, 0, true); pen.fill();
+      } else if (kind === 'growth') {
+        line([0, -.55, 0, 0], '#3b2a1c', px(3));
+        pen.rotate(radians);
+        box(-.5, -.08, g.barrel, .08, '#8a6440', '#4a3020');
+        pen.strokeStyle = '#6d4a2c'; pen.lineWidth = px(3.5);
+        pen.beginPath(); pen.moveTo(.75, -.85); pen.quadraticCurveTo(1.05, 0, .75, .85); pen.stroke();
+        line([.75, -.85, -.35, 0, .75, .85], 'rgba(230, 224, 213, .75)', px(1));
+      } else if (kind === 'sun') {
+        box(-.55, -.55, .55, -.05, '#5a3b24', '#3b2a1c');
+        pen.rotate(radians);
+        box(-.35, -.3, g.barrel, .3, '#3b3f47', '#1d2026');
+        box(g.barrel - .12, -.36, g.barrel, .36, '#4a4f58');
+      } else {
+        pen.fillStyle = '#2a2017';
+        pen.beginPath(); pen.arc(-.1, -.2, .35, 0, Math.PI * 2); pen.fill();
+        pen.rotate(radians);
+        box(-.45, -.16, g.barrel, .16, '#3b3f47', '#1d2026');
+        box(g.barrel - .1, -.2, g.barrel, .2, '#4a4f58');
+      }
+      pen.restore();
+      pen.fillStyle = colour;
+      pen.fillRect(PIVOT.x - .5, HULL, 1, .08);
+    }
+
+    function enemyWeapon(shake) {
+      var x = state.distance + 2.25 + shake;
+      box(x - .6, HULL, x + .6, HULL + .5, '#5a3b24', '#3b2a1c');
+      box(x - 1.3, HULL + .55, x + .3, HULL + .9, '#3b3f47', '#1d2026');
+    }
+
+    function wall() {
+      if (!state.wall.up) return;
+      var x1 = state.distance - WALL.gap, x0 = x1 - WALL.thick;
+      if (state.wall.hits >= WALL.strength) {
+        pen.fillStyle = '#5f646e';
+        pen.beginPath(); pen.moveTo(x0 - .5, 0); pen.lineTo(x0 + .2, .7); pen.lineTo(x1 - .1, .45); pen.lineTo(x1 + .6, 0); pen.fill();
+        box(x0 - .2, 0, x0 + .25, .3, '#767b86');
+        box(x1 + .05, 0, x1 + .4, .22, '#767b86');
+        return;
+      }
+      for (var row = 0; row * .55 < WALL.height; row++) {
+        var y = row * .55, top = Math.min(WALL.height, y + .55), shift = row % 2 ? .22 : 0;
+        for (var x = x0 - shift; x < x1; x += .45) {
+          box(Math.max(x0, x), y, Math.min(x1, x + .45), top, row % 3 ? '#767b86' : '#6c717c', '#4c5059');
+        }
+      }
+      for (var hit = 0; hit < state.wall.hits; hit++) {
+        var cx = x0 + .2 + hit * .25;
+        line([cx, WALL.height, cx + .15, WALL.height - .6, cx - .05, WALL.height - 1.1, cx + .12, WALL.height - 1.7], '#2c2f36', px(1.6));
+      }
+      for (var pip = 0; pip < WALL.strength; pip++) {
+        box(x0 + pip * .32, WALL.height + .25, x0 + pip * .32 + .22, WALL.height + .45, pip < WALL.strength - state.wall.hits ? '#d9a94e' : 'rgba(169, 178, 198, .3)');
+      }
+    }
+
+    function projectile(position, velocity) {
+      var kind = state.school, r = round();
+      if (r.type === 'fire' || r.type === 'blast') {
+        pen.fillStyle = r.type === 'fire' ? 'rgba(255, 154, 60, .45)' : 'rgba(255, 211, 107, .35)';
+        pen.beginPath(); pen.arc(position.x, position.y, .35, 0, Math.PI * 2); pen.fill();
+      }
+      if (kind === 'growth') {
+        var length = Math.hypot(velocity.x, velocity.y) || 1;
+        line([position.x - velocity.x / length * .9, position.y - velocity.y / length * .9, position.x, position.y], '#e6e0d5', px(2.5));
+        return;
+      }
+      pen.fillStyle = kind === 'dust' && r.type === 'plain' ? '#a3a8b2' : kind === 'powder' && r.type === 'plain' ? '#e6e0d5' : '#2c2f36';
+      pen.beginPath(); pen.arc(position.x, position.y, kind === 'powder' ? .16 : .22, 0, Math.PI * 2); pen.fill();
+      pen.strokeStyle = '#f3d898'; pen.lineWidth = px(1); pen.stroke();
+    }
+
+    function draw(now) {
+      if (!size.w) return;
+      now = now || performance.now();
+      if (!view || reduceMotion) view = goal();
+      var w = words();
+      var colour = getComputedStyle(arsenal).getPropertyValue('--school').trim() || '#d9a94e';
+      var shake = state.shakeUntil > now ? Math.sin(now / 22) * .12 * (state.shakeUntil - now) / 380 : 0;
+      screen();
+      pen.clearRect(0, 0, size.w, size.h);
+
+      // the night behind: a few stars and two far ridges, in pixels so they stay put while the view zooms
+      pen.fillStyle = 'rgba(230, 224, 213, .35)';
+      for (var star = 0; star < 26; star++) {
+        var hash = Math.sin(star * 12.9898) * 43758.5453, hashY = Math.sin(star * 78.233) * 12345.678;
+        var sx = (hash - Math.floor(hash)) * size.w, sy = (hashY - Math.floor(hashY)) * view.y * .7;
+        pen.fillRect(sx, sy, star % 3 ? 1 : 1.6, star % 3 ? 1 : 1.6);
+      }
+      [['#141e37', 46, .011], ['#18233f', 26, .019]].forEach(function (ridge) {
+        pen.fillStyle = ridge[0];
+        pen.beginPath();
+        pen.moveTo(0, view.y);
+        for (var x = 0; x <= size.w + 12; x += 12) pen.lineTo(x, view.y - ridge[1] * (.55 + .45 * Math.sin(x * ridge[2] + ridge[1])));
+        pen.lineTo(size.w, view.y);
+        pen.fill();
+      });
+      world();
+
+      // ground and the distance between the noses
+      box(-200, -40, 400, 0, '#22281c');
+      line([-200, 0, 400, 0], '#3c4a2c', px(2));
+      line([0, -.75, state.distance, -.75], 'rgba(169, 178, 198, .55)', px(1.2));
+      line([0, -.45, 0, -1.05], 'rgba(169, 178, 198, .55)', px(1.2));
+      line([state.distance, -.45, state.distance, -1.05], 'rgba(169, 178, 198, .55)', px(1.2));
+
+      wall();
+      machine(-LENGTH, { back: -1, colour: colour }, 0);
+      machine(state.distance, { back: 1, colour: '#b8453a' }, shake);
+      enemyWeapon(shake);
+      ourWeapon(colour);
+
+      // the dotted path as the game draws it, faint when the weapon may not fire from here
+      var path = state.path;
+      if (path && !state.flight) {
+        pen.save();
+        pen.globalAlpha = gate() ? .3 : .9;
+        pen.setLineDash([px(7), px(6)]);
+        pen.beginPath();
+        pen.moveTo(path.points[0].x, path.points[0].y);
+        for (var i = 1; i < path.points.length; i += 3) pen.lineTo(path.points[i].x, path.points[i].y);
+        pen.lineTo(path.end.x, path.end.y);
+        pen.strokeStyle = '#f3d898'; pen.lineWidth = px(2); pen.stroke();
+        pen.setLineDash([]);
+        pen.beginPath(); pen.arc(path.end.x, path.end.y, px(6), 0, Math.PI * 2);
+        pen.strokeStyle = path.end.what === 'enemy' ? '#8bdc7c' : '#f3d898'; pen.lineWidth = px(2); pen.stroke();
+        pen.restore();
+      }
+
+      if (state.flight) {
+        var flight = state.flight, t = (now - flight.start) / 1000;
+        for (var back = 4; back >= 1; back--) {
+          var ghost = at(flight.path.origin, flight.path.velocity, Math.max(0, t - back * .03));
+          pen.fillStyle = 'rgba(243, 216, 152, ' + (.25 - back * .05) + ')';
+          pen.beginPath(); pen.arc(ghost.x, ghost.y, .14, 0, Math.PI * 2); pen.fill();
+        }
+        projectile(at(flight.path.origin, flight.path.velocity, t),
+          { x: flight.path.velocity.x, y: flight.path.velocity.y - GRAVITY * t });
+      }
+
+      state.effects.forEach(function (effect) {
+        var k = effect.age / effect.life;
+        if (effect.kind === 'bit') {
+          pen.globalAlpha = 1 - k;
+          pen.fillStyle = effect.colour;
+          pen.fillRect(effect.x - effect.r / 2, effect.y - effect.r / 2, effect.r, effect.r);
+        } else if (effect.kind === 'flash') {
+          pen.globalAlpha = 1 - k;
+          var glow = pen.createRadialGradient(effect.x, effect.y, 0, effect.x, effect.y, effect.r * (.5 + k));
+          glow.addColorStop(0, 'rgba(255, 244, 214, .95)');
+          glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
+          pen.fillStyle = glow;
+          pen.beginPath(); pen.arc(effect.x, effect.y, effect.r * (.5 + k), 0, Math.PI * 2); pen.fill();
+        } else if (effect.kind === 'ring') {
+          pen.globalAlpha = 1 - k * .8;
+          pen.strokeStyle = '#ffb35c'; pen.lineWidth = px(3);
+          pen.beginPath(); pen.arc(effect.x, effect.y, effect.r * Math.min(1, .3 + k * 1.6), 0, Math.PI * 2); pen.stroke();
+        }
+        pen.globalAlpha = 1;
+      });
+
+      // words in pixels: the distance, the damage that floats up
+      screen();
+      pen.textAlign = 'center';
+      pen.font = '700 13px Grenze, Philosopher, Georgia, serif';
+      pen.fillStyle = 'rgba(169, 178, 198, .9)';
+      pen.fillText(state.distance + w.meters, view.x + state.distance / 2 * view.s, view.y + .75 * view.s + 15);
+      pen.font = '400 12px "PT Serif", Georgia, serif';
+      [[w.ours, -LENGTH / 2], [w.enemy, state.distance + LENGTH / 2]].forEach(function (label) {
+        var half = pen.measureText(label[0]).width / 2 + 4;
+        pen.fillText(label[0], clamp(view.x + label[1] * view.s, half, size.w - half), view.y + .75 * view.s + 15);
+      });
+      state.effects.forEach(function (effect) {
+        if (effect.kind !== 'text') return;
+        var k = effect.age / effect.life;
+        pen.globalAlpha = 1 - k * k;
+        pen.font = '700 20px Grenze, Philosopher, Georgia, serif';
+        pen.fillStyle = '#f58b72';
+        pen.fillText(effect.text, view.x + effect.x * view.s, view.y - (effect.y + k * 1.4) * view.s);
+        pen.globalAlpha = 1;
+      });
+    }
+
+    function tick(now) {
+      frame = 0;
+      var dt = lastFrame ? Math.min(.05, (now - lastFrame) / 1000) : 1 / 60;
+      lastFrame = now;
+      if (state.flight && now - state.flight.start >= state.flight.path.end.t * 1000) land();
+      var moving = stepView(dt);
+      var busy = stepEffects(dt, now) || moving || !!state.flight || state.burnUntil > now || state.shakeUntil > now;
+      draw(now);
+      if (busy) wake(); else lastFrame = 0;
+    }
+    function wake() { if (!frame) frame = requestAnimationFrame(tick); }
+
+    function resize() {
+      size.ratio = Math.min(window.devicePixelRatio || 1, 2);
+      size.w = canvas.clientWidth;
+      size.h = canvas.clientHeight;
+      canvas.width = Math.round(size.w * size.ratio);
+      canvas.height = Math.round(size.h * size.ratio);
+      view = null;
+      draw();
+    }
+
+    /* input: a drag across the field (up and down: angle, left and right: power), the sliders, the buttons */
+    canvas.addEventListener('pointerdown', function (event) {
+      if (event.button > 0) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: state.angle, power: state.power };
+      try { canvas.setPointerCapture(event.pointerId); } catch (error) { /* the pointer is already gone */ }
+    });
+    canvas.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var g = gun();
+      setAim(drag.angle + (drag.y - event.clientY) * (g.elevation[1] - g.elevation[0]) / 160, drag.power + (event.clientX - drag.x) / 240);
+    });
+    ['pointerup', 'pointercancel'].forEach(function (name) {
+      canvas.addEventListener(name, function (event) { if (drag && event.pointerId === drag.id) drag = null; });
+    });
+    angleInput.addEventListener('input', function () { setAim(Number(angleInput.value), state.power); });
+    powerInput.addEventListener('input', function () { setAim(state.angle, Number(powerInput.value) / 100); });
+    range.addEventListener('input', function () { state.distance = DISTANCES[range.value]; aimed(); });
+    fireButton.addEventListener('click', fire);
+    wallButton.addEventListener('click', function () {
+      if (!state.wall.up) state.wall = { up: true, hits: 0 };
+      else if (state.wall.hits >= WALL.strength) state.wall.hits = 0;
+      else state.wall.up = false;
+      aimed();
+    });
+    all('.ammo').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var card = button.closest('.arsenal-card'), school = card.dataset.school;
+        state.ammo[school] = button.dataset.ammo;
+        card.querySelectorAll('.ammo').forEach(function (other) { other.setAttribute('aria-pressed', String(other === button)); });
+        notes();
+        aimed();
+      });
+    });
+
+    new ResizeObserver(resize).observe(canvas);
+    if (document.fonts) document.fonts.ready.then(function () { draw(); });
+    setSchool('powder');
+    notes();
+
+    return {
+      setSchool: setSchool,
+      refresh: function () { outputs(); speak(); buttons(); notes(); draw(); }
+    };
+  })();
 
   /* ---------- 3D dice ----------
      d6, d8 and d10: the geometry of the game's GameDiceMeshFactory. d12: a dodecahedron of our own, built as those three
@@ -2054,6 +2740,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     });
     all('[data-lang]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.lang === lang)); });
     showRange();
+    if (shot) shot.refresh();
     showOdds();
     all('.die').forEach(showVerdict);
     if (viewer.open) describe();
