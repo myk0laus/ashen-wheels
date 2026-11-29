@@ -7,7 +7,8 @@
 <meta name="description" content="Попелясті Колеса (Ashen Wheels): покрокова фентезі-стратегія про екіпаж, бойову машину й запечатану магію.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Philosopher:wght@700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
-/* Layout: a presentation of the game, no changelog. The square at night (hero) → the journey as hex steps →
+/* Layout: a presentation of the game, no changelog. The square at night (hero) → the journey as hex steps, the school weapons
+   and the heart's x-ray →
    four realms → the valleys and the range ruler → Skirmish → a felt dice tray → seals → the tutorial and its aiming lesson.
    One committed dark look. */
 :root {
@@ -177,6 +178,48 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .heart-card dt { color: var(--muted); font-size: var(--small); }
 .heart-card dd { margin: 0; font: 700 1.25rem/1.2 var(--display); font-variant-numeric: lining-nums; }
 
+/* school weapons: pick a school, see the weapon it brings (the workshop's own model, glowing in the school's colour) */
+.arsenal {
+  --school: var(--powder);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: "look head" "look picks" "look card" "ruler ruler"; gap: 18px 40px; align-items: start;
+  margin-top: 64px; padding-top: 44px; border-top: 1px solid var(--line);
+}
+.arsenal-head { grid-area: head; display: grid; gap: 14px; min-width: 0; }
+.arsenal-head h3 { font-size: 2rem; color: var(--gold-hi); }
+.arsenal-head p { color: var(--muted); }
+.arsenal-picks { grid-area: picks; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.arsenal-pick { display: grid; gap: 2px; min-height: 56px; padding: 8px 10px; border: 1px solid var(--line); background: var(--twilight); color: var(--school); font: 700 1.05rem/1.15 var(--display); }
+.arsenal-pick small { color: var(--muted); font: 400 .8rem/1.2 var(--body); }
+.arsenal-pick[aria-pressed="true"] { border-color: var(--school); box-shadow: inset 0 -3px 0 var(--school); background: var(--plate); }
+.arsenal-pick:hover { border-color: var(--school); }
+.arsenal-look { grid-area: look; display: grid; gap: 8px; min-width: 0; }
+.arsenal-picture {
+  aspect-ratio: 1; box-shadow: 0 0 0 1px var(--line);
+  background: radial-gradient(circle at 50% 56%, rgba(255, 255, 255, .07), transparent 62%), var(--twilight);
+  background: radial-gradient(circle at 50% 56%, color-mix(in srgb, var(--school) 34%, transparent), transparent 64%), var(--twilight);
+}
+.arsenal-picture img { width: 100%; height: 100%; object-fit: contain; transition: opacity .25s, transform .35s; }
+.arsenal-picture.swapping img { opacity: 0; transform: scale(.96); }
+.arsenal-picture:hover { box-shadow: 0 0 0 2px var(--school); }
+.arsenal-card { grid-area: card; display: grid; gap: 14px; min-width: 0; }
+.arsenal-card h4 { font-size: 1.75rem; color: var(--school); }
+.arsenal-card h4 small { display: block; margin-top: 4px; color: var(--muted); font: 400 var(--small)/1.3 var(--body); }
+.arsenal-card > p { color: var(--muted); font-size: 1rem; }
+.arsenal-card dl { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; padding-block: 10px; border-block: 1px solid var(--line); }
+.arsenal-card dl div { display: grid; }
+.arsenal-card dt { color: var(--muted); font-size: var(--small); }
+.arsenal-card dd { margin: 0; font: 700 1.2rem/1.25 var(--display); font-variant-numeric: lining-nums; }
+.rounds { display: grid; gap: 8px; }
+.rounds span { color: var(--muted); font-size: var(--small); }
+.rounds ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.rounds li { padding: 4px 12px; border: 1px solid var(--line); background: var(--twilight); font-size: .95rem; }
+.rounds li b { color: var(--school); font-weight: 700; }
+.arsenal .ruler { grid-area: ruler; margin-top: 26px; }
+.weapon.chosen > span:first-child { color: var(--school); font-weight: 700; }
+.weapon.chosen .track { box-shadow: 0 0 0 1px var(--school); }
+.weapon.chosen.can .track i { background: var(--school); }
+
 /* realms */
 .schools { background: var(--twilight); }
 .realms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 36px; }
@@ -205,7 +248,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .battle-facts p { color: var(--muted); font-size: 1rem; }
 .ruler { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
 .ruler-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-bottom: 18px; }
-.ruler-top h3 { font-size: var(--h3); color: var(--gold-hi); }
+.ruler-top h4 { font-size: var(--h3); color: var(--gold-hi); }
 .distance { display: flex; align-items: center; gap: 12px; color: var(--muted); min-width: 0; max-width: 100%; }
 .distance input { width: min(240px, 42vw); min-width: 0; flex-shrink: 1; accent-color: var(--gold); }
 .distance output { min-width: 4ch; font: 700 1.4rem/1 var(--display); color: var(--gold-hi); font-variant-numeric: lining-nums tabular-nums; }
@@ -328,6 +371,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 @media (max-width: 860px) {
   .feature, .demo, .realms, .lesson-steps { grid-template-columns: minmax(0, 1fr); }
   .heart { grid-template-columns: minmax(0, 1fr); margin-top: 48px; padding-top: 32px; }
+  .arsenal { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "picks" "look" "card" "ruler"; margin-top: 48px; padding-top: 32px; }
+  .arsenal-look { width: min(100%, 460px); justify-self: center; }
   .road, .valleys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .battle-facts { grid-template-columns: minmax(0, 1fr); }
 }
@@ -348,7 +393,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 }
 @media (max-width: 500px) {
   .dice, .calls, .status { grid-template-columns: minmax(0, 1fr); }
-  .heart-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .heart-picks, .arsenal-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .heart-card dl { gap: 18px; }
   .die { grid-template-rows: none; }
   .actions .btn { flex: 1 1 auto; }
@@ -357,6 +402,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .face.rolling { animation: none; }
+  .arsenal-picture img { transition: none; }
 }
 </style>
 <link rel="canonical" href="https://myk0laus.github.io/ashen-wheels/">
@@ -446,6 +492,109 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <p data-en="An enemy machine means a machine battle, a band on foot means a Skirmish. Victories bring scrap, ammunition, cards and seals.">З ворожою машиною буде бій машин, із пішим загоном «Сутичка». Перемоги приносять брухт, набої, карти й печаті.</p>
       </li>
     </ol>
+    <article class="arsenal" id="weapons" data-school="powder">
+      <div class="arsenal-head">
+        <h3 data-en="Every school brings its own weapon">Кожна школа приносить свою зброю</h3>
+        <p data-en="The commander's school decides which weapon the machine takes out of the camp and which one the workshop can build. Blueprints from traders open the weapons of the other schools.">Школа командира вирішує, яку зброю машина везе з табору і яку можна збудувати в майстерні. Зброю інших шкіл відкривають креслення від торговців.</p>
+      </div>
+      <div class="arsenal-picks" role="group" aria-label="Школи">
+        <button type="button" class="arsenal-pick" data-school="powder" aria-pressed="true" data-en="Powder<small>Powder Dwarves</small>">Порох<small>Гноми Порохівники</small></button>
+        <button type="button" class="arsenal-pick" data-school="growth" aria-pressed="false" data-en="Growth<small>Thorn Crown</small>">Ріст<small>Тернова Корона</small></button>
+        <button type="button" class="arsenal-pick" data-school="dust" aria-pressed="false" data-en="Ash<small>Ashen Bells</small>">Прах<small>Попелясті Дзвони</small></button>
+        <button type="button" class="arsenal-pick" data-school="sun" aria-pressed="false" data-en="Sun<small>Glass Dunes</small>">Сонце<small>Скляні Дюни</small></button>
+      </div>
+      <figure class="arsenal-look">
+        <a class="zoom arsenal-picture" id="arsenal-picture" href="img/full/weapon-powder.png" data-cap="Гармата Школи Пороху, модуль майстерні" data-cap-en="The cannon of the School of Powder, a workshop module"><img src="img/weapon-powder.png" alt="" loading="lazy" width="640" height="640"></a>
+        <figcaption class="hint" data-en="The model from the game's workshop. Click to take a closer look.">Модель із майстерні гри. Натисни, щоб роздивитись.</figcaption>
+      </figure>
+      <div class="arsenal-card" data-school="powder">
+        <h4 data-en="Cannon<small>School of Powder · Powder Dwarves</small>">Гармата<small>Школа Пороху · Гноми Порохівники</small></h4>
+        <p data-en="A field cannon on a plank deck. Turn it and set the barrel's angle, and the ball flies fast and flat.">Польова гармата на дощатій палубі. Поверни її й задай кут ствола, і ядро полетить швидко й прямо.</p>
+        <dl>
+          <div><dt data-en="Fire">Вогонь</dt><dd data-en="Direct">Прямий</dd></div>
+          <div><dt data-en="Range">Дальність</dt><dd data-en="up to 28 m">до 28 м</dd></div>
+          <div><dt data-en="Damage">Шкода</dt><dd>5</dd></div>
+          <div><dt data-en="Powder">Порох</dt><dd data-en="1 per shot">1 за постріл</dd></div>
+          <div><dt data-en="Weight">Вага</dt><dd data-en="1.5 t">1,5 т</dd></div>
+        </dl>
+        <div class="rounds">
+          <span data-en="Rounds">Набої</span>
+          <ul>
+            <li data-en="Cannon shells <b>8 at the start</b>">Гарматні снаряди <b>8 на старті</b></li>
+            <li data-en="Explosive shells">Підривні ядра</li>
+          </ul>
+        </div>
+      </div>
+      <div class="arsenal-card" data-school="growth" hidden>
+        <h4 data-en="Ballista<small>School of Growth · Thorn Crown</small>">Баліста<small>Школа Росту · Тернова Корона</small></h4>
+        <p data-en="A heavy mounted bow: wind the string and aim, and the bolt flies almost flat. It fires every round.">Важкий станковий лук: натягни тятиву й наведи, і болт полетить майже прямо. Стріляє щораунду.</p>
+        <dl>
+          <div><dt data-en="Fire">Вогонь</dt><dd data-en="Direct">Прямий</dd></div>
+          <div><dt data-en="Range">Дальність</dt><dd data-en="up to 28 m">до 28 м</dd></div>
+          <div><dt data-en="Damage">Шкода</dt><dd>3,5</dd></div>
+          <div><dt data-en="Powder">Порох</dt><dd data-en="none">не потрібен</dd></div>
+          <div><dt data-en="Weight">Вага</dt><dd data-en="1.1 t">1,1 т</dd></div>
+        </dl>
+        <div class="rounds">
+          <span data-en="Rounds">Набої</span>
+          <ul>
+            <li data-en="Ballista bolts <b>8 at the start</b>">Болти до балісти <b>8 на старті</b></li>
+            <li data-en="Bomb bolts">Болти з бомбою</li>
+            <li data-en="Burning bolts">Палаючі болти</li>
+          </ul>
+        </div>
+      </div>
+      <div class="arsenal-card" data-school="dust" hidden>
+        <h4 data-en="Catapult<small>School of Ash · Necropolis of the Ashen Bells</small>">Катапульта<small>Школа Праху · Некрополіс Попелястих Дзвонів</small></h4>
+        <p data-en="A throwing engine for plunging fire: the pull and the angle decide where the stone or the bomb comes down. After a shot it needs a round to reload.">Метальна машина для навісного вогню: сила натягу й кут вирішують, де впаде камінь чи бомба. Після пострілу раунд перезаряджається.</p>
+        <dl>
+          <div><dt data-en="Fire">Вогонь</dt><dd data-en="Lobbing">Навісний</dd></div>
+          <div><dt data-en="Range">Дальність</dt><dd data-en="20–40 m">20–40 м</dd></div>
+          <div><dt data-en="Damage">Шкода</dt><dd>5</dd></div>
+          <div><dt data-en="Powder">Порох</dt><dd data-en="none">не потрібен</dd></div>
+          <div><dt data-en="Weight">Вага</dt><dd data-en="1.7 t">1,7 т</dd></div>
+        </dl>
+        <div class="rounds">
+          <span data-en="Rounds">Набої</span>
+          <ul>
+            <li data-en="Catapult stones <b>6 at the start</b>">Каміння для катапульти <b>6 на старті</b></li>
+            <li data-en="Blasting bombs">Підривні бомби</li>
+            <li data-en="Fire bombs">Запальні бомби</li>
+          </ul>
+        </div>
+      </div>
+      <div class="arsenal-card" data-school="sun" hidden>
+        <h4 data-en="Mortar<small>School of the Sun · Empire of the Glass Dunes</small>">Мортира<small>Школа Сонця · Імперія Скляних Дюн</small></h4>
+        <p data-en="The mortar fires in a high arc: power and angle send its bombs over cover and onto roofs.">Мортира б’є навісом: сила й кут переносять її бомби через укриття просто на дахи.</p>
+        <dl>
+          <div><dt data-en="Fire">Вогонь</dt><dd data-en="Lobbing">Навісний</dd></div>
+          <div><dt data-en="Range">Дальність</dt><dd data-en="20–40 m">20–40 м</dd></div>
+          <div><dt data-en="Damage">Шкода</dt><dd>5</dd></div>
+          <div><dt data-en="Powder">Порох</dt><dd data-en="1 per shot">1 за постріл</dd></div>
+          <div><dt data-en="Weight">Вага</dt><dd data-en="1.6 t">1,6 т</dd></div>
+        </dl>
+        <div class="rounds">
+          <span data-en="Rounds">Набої</span>
+          <ul>
+            <li data-en="Mortar bombs <b>6 at the start</b>">Мортирні бомби <b>6 на старті</b></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ruler">
+        <div class="ruler-top">
+          <h4 data-en="Who can fire from here?">Хто дістане звідси?</h4>
+          <div class="distance">
+            <label for="range" data-en="Distance">Дистанція</label>
+            <input id="range" type="range" min="0" max="5" step="1" value="2">
+            <output id="range-value" for="range">24 м</output>
+          </div>
+        </div>
+        <div class="weapon chosen" data-school="powder" data-min="0" data-max="28"><span data-en="Cannon, up to 28 m">Гармата, до 28 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
+        <div class="weapon" data-school="growth" data-min="0" data-max="28"><span data-en="Ballista, up to 28 m">Баліста, до 28 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
+        <div class="weapon" data-school="dust" data-min="20" data-max="40"><span data-en="Catapult, 20–40 m">Катапульта, 20–40 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
+        <div class="weapon" data-school="sun" data-min="20" data-max="40"><span data-en="Mortar, 20–40 m">Мортира, 20–40 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
+      </div>
+    </article>
     <article class="heart" id="heart">
       <div class="heart-text">
         <h3 data-en="Guard the machine's heart">Бережи серце машини</h3>
@@ -622,21 +771,6 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <h3 data-en="Enemies have character">Ворог має характер</h3>
         <p data-en="A Raider charges in, an Artillerist keeps away, a Defender repairs, a Hunter goes for wheels and guns.">Рейдер жене впритул, Артилерист тримає дистанцію, Захисник лагодиться, Мисливець цілить у колеса й зброю.</p>
       </div>
-    </div>
-
-    <div class="ruler">
-      <div class="ruler-top">
-        <h3 data-en="Who can fire from here?">Хто дістане звідси?</h3>
-        <div class="distance">
-          <label for="range" data-en="Distance">Дистанція</label>
-          <input id="range" type="range" min="0" max="5" step="1" value="2">
-          <output id="range-value" for="range">24 м</output>
-        </div>
-      </div>
-      <div class="weapon" data-min="0" data-max="28"><span data-en="Cannon, up to 28 m">Гармата, до 28 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
-      <div class="weapon" data-min="0" data-max="28"><span data-en="Ballista, up to 28 m">Баліста, до 28 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
-      <div class="weapon" data-min="20" data-max="40"><span data-en="Catapult, 20–40 m">Катапульта, 20–40 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
-      <div class="weapon" data-min="20" data-max="40"><span data-en="Mortar, 20–40 m">Мортира, 20–40 м</span><span class="track"><i></i><b></b></span><span class="state"></span></div>
     </div>
   </div>
 </section>
@@ -1138,6 +1272,57 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       });
     }, { threshold: .6 });
     hinted.observe(xray);
+  }
+
+  /* ---------- school weapons: the one weapon each school opens (GameSchoolWeaponsBuilder; numbers from Data/Combat and
+     Data/ShipBuilding, rounds from GameIntegration._weaponRounds; pictures by GameWorkshopIconBaker.ShootSiteWeapons) ---------- */
+  var WEAPONS = {
+    powder: { name: 'Гармата', of: 'Школи Пороху', nameEn: 'cannon', ofEn: 'the School of Powder' },
+    growth: { name: 'Баліста', of: 'Школи Росту', nameEn: 'ballista', ofEn: 'the School of Growth' },
+    dust: { name: 'Катапульта', of: 'Школи Праху', nameEn: 'catapult', ofEn: 'the School of Ash' },
+    sun: { name: 'Мортира', of: 'Школи Сонця', nameEn: 'mortar', ofEn: 'the School of the Sun' }
+  };
+  var arsenal = byId('weapons');
+  var arsenalPicture = byId('arsenal-picture');
+  var arsenalImage = arsenalPicture.querySelector('img');
+  var swapTimer = null;
+
+  function revealWeapon() { arsenalPicture.classList.remove('swapping'); }
+  arsenalImage.addEventListener('load', revealWeapon);
+  arsenalImage.addEventListener('error', revealWeapon);
+
+  function showWeapon(school) {
+    if (arsenal.dataset.school === school) return;
+    var weapon = WEAPONS[school];
+    arsenal.dataset.school = school;
+    arsenalPicture.href = 'img/full/weapon-' + school + '.png';
+    arsenalPicture.setAttribute('data-cap', weapon.name + ' ' + weapon.of + ', модуль майстерні');
+    arsenalPicture.setAttribute('data-cap-en', 'The ' + weapon.nameEn + ' of ' + weapon.ofEn + ', a workshop module');
+    all('.arsenal-pick').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.school === school)); });
+    all('.arsenal-card').forEach(function (card) { card.hidden = card.dataset.school !== school; });
+    all('.weapon').forEach(function (row) { row.classList.toggle('chosen', row.dataset.school === school); });
+
+    function swap() {
+      arsenalImage.src = 'img/weapon-' + school + '.png';
+      arsenalImage.alt = caption(arsenalPicture);
+      if (arsenalImage.complete) revealWeapon();
+    }
+    clearTimeout(swapTimer);
+    if (reduceMotion) { swap(); return; }
+    arsenalPicture.classList.add('swapping');
+    swapTimer = setTimeout(swap, 160);
+  }
+
+  all('.arsenal-pick').forEach(function (button) { button.addEventListener('click', function () { showWeapon(button.dataset.school); }); });
+
+  // The other three pictures load as the section comes near, so a pick shows its weapon at once.
+  if ('IntersectionObserver' in window) {
+    var arsenalNear = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      arsenalNear.disconnect();
+      Object.keys(WEAPONS).forEach(function (school) { new Image().src = 'img/weapon-' + school + '.png'; });
+    }, { rootMargin: '400px 0px' });
+    arsenalNear.observe(arsenal);
   }
 
   /* ---------- range ruler (stops 7 / 12 / 18 m) ---------- */
