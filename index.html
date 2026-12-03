@@ -123,7 +123,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero h1 span { display: block; }
 .tagline { font: 700 var(--h3)/1.25 var(--display); }
 .hint { color: var(--gold); font-size: var(--small); }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+
+/* the Android build: a green plate that breathes, a light runs across it, the arrow nods down */
+.get {
+  display: inline-flex; color: #052611; text-decoration: none;
+  filter: drop-shadow(0 0 7px rgba(61, 220, 132, .4));
+  animation: get-glow 2.6s ease-in-out infinite;
+  transition: transform .15s;
+}
+.get:hover { transform: translateY(-2px); }
+.get:hover .get-plate, .get:focus-visible .get-plate { filter: brightness(1.1); }
+.get:focus-visible { outline: none; }
+.get:focus-visible .get-text b { text-decoration: underline; }
+.get-plate {
+  position: relative; overflow: hidden; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 14px;
+  min-height: 68px; padding: 10px 36px 10px 32px;
+  background: linear-gradient(#93f6bb, #46d98a 46%, #1f9c57);
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%);
+}
+.get-plate::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 42%; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .6) 50%, rgba(255, 255, 255, 0));
+  transform: translateX(-130%) skewX(-18deg);
+  animation: get-shine 3.6s ease-in-out infinite;
+}
+.get-icon { flex: none; width: 36px; height: 36px; }
+.get-text { display: grid; gap: 3px; text-align: left; }
+.get-text b { font: 700 1.4rem/1.05 var(--display); letter-spacing: .02em; }
+.get-text small { font: 700 .8125rem/1.1 var(--display); letter-spacing: .1em; opacity: .8; }
+.get-arrow { flex: none; width: 24px; height: 24px; overflow: visible; }
+.get-drop { animation: get-drop 1.5s ease-in-out infinite; }
+@keyframes get-glow { 50% { filter: drop-shadow(0 0 20px rgba(61, 220, 132, .85)); } }
+@keyframes get-shine { 0%, 45% { transform: translateX(-130%) skewX(-18deg); } 80%, 100% { transform: translateX(360%) skewX(-18deg); } }
+@keyframes get-drop { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(2px); } }
 
 /* a large picture beside its text */
 .feature { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 30px; align-items: center; margin-bottom: 44px; }
@@ -427,10 +460,15 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .heart-card dl { gap: 18px; }
   .die { grid-template-rows: none; }
   .actions .btn { flex: 1 1 auto; }
+  .actions .get { flex: 1 1 100%; order: -1; }
+  .get-plate { gap: 12px; min-height: 64px; padding-inline: 26px 28px; }
+  .get-icon { width: 32px; height: 32px; }
+  .get-text b { font-size: 1.2rem; }
   .mark { font-size: 1.05rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .get, .get-plate::after, .get-drop { animation: none; }
   .face.rolling { animation: none; }
   .arsenal-picture img { transition: none; }
 }
@@ -478,9 +516,25 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <p data-en="Gather three heroes, build a war machine from modules and drive it through the fog of the Ashen Lands. Where the road is closed, fight machine against machine or go on foot with a hand of cards.">Збери трьох героїв, збудуй із модулів бойову машину й веди її крізь туман Попелястих земель. Де дорогу перекрито, бийся машина на машину або йди пішки з картами в руці.</p>
       <div class="actions">
         <a class="btn" href="#journey" data-en="Discover the game">Про гру</a>
-        <button class="btn quiet" type="button" id="hero-open" data-en="View the scene">Роздивитись сцену</button>
+        <a class="get" id="get-apk" href="https://drive.usercontent.google.com/download?id=1B4L5W0ZsqNytBgUFx7nWHk1m52bx57e1&amp;export=download&amp;confirm=t">
+          <span class="get-plate">
+            <svg class="get-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 12.2 5 8.6M17 12.2l2-3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M2.6 19.5a9.4 9.4 0 0 1 18.8 0z" fill="currentColor"/>
+              <circle cx="8.4" cy="15.6" r="1.2" fill="#46d98a"/>
+              <circle cx="15.6" cy="15.6" r="1.2" fill="#46d98a"/>
+            </svg>
+            <span class="get-text">
+              <b data-en="Download for Android">Завантажити для Android</b>
+              <small data-en="APK · 328 MB">APK · 328 МБ</small>
+            </span>
+            <svg class="get-arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <g class="get-drop"><path d="M12 3v12M6.5 9.5 12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+              <path d="M5 20.5h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </a>
       </div>
-      <p class="hint" data-en="Click any picture to take a closer look.">Натисни будь-яку картинку, щоб роздивитись її.</p>
     </div>
   </div>
 </section>
@@ -1210,7 +1264,6 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   pictures.forEach(function (link, index) {
     link.addEventListener('click', function (event) { event.preventDefault(); openViewer(index, link); });
   });
-  byId('hero-open').addEventListener('click', function () { openViewer(0, this); });
   byId('zoom-in').addEventListener('click', function () { zoomCentre(1.4); });
   byId('zoom-out').addEventListener('click', function () { zoomCentre(1 / 1.4); });
   byId('zoom-reset').addEventListener('click', fit);
