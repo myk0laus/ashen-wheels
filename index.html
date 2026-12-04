@@ -7,7 +7,7 @@
 <meta name="description" content="Попелясті Колеса (Ashen Wheels): покрокова фентезі-стратегія про екіпаж, бойову машину й запечатану магію.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Philosopher:wght@700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
-/* Layout: a presentation of the game, no changelog. The square at night (hero) → the journey as hex steps, the school weapons
+/* Layout: a presentation of the game, no changelog. The square at night (hero) → the gameplay video → the journey as hex steps, the school weapons
    and the heart's x-ray →
    four realms → the valleys and the range ruler → Skirmish → a felt dice tray → seals → the tutorial and its aiming lesson.
    One committed dark look. */
@@ -111,8 +111,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* hero */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
-.hero .backdrop { position: absolute; inset: 0; }
-.hero .backdrop img { height: 100%; object-fit: cover; object-position: 60% 58%; }
+/* the hero picture is only a backdrop: it does not open the viewer, so it never catches a tap meant for the buttons */
+.hero .backdrop { position: absolute; inset: 0; overflow: hidden; background: var(--twilight); }
+.hero .backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 58%; }
 .hero .backdrop::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(12, 18, 34, .96) 0, rgba(12, 18, 34, .78) 34%, rgba(12, 18, 34, 0) 64%);
@@ -151,6 +152,47 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes get-glow { 50% { filter: drop-shadow(0 0 12px rgba(61, 220, 132, .8)); } }
 @keyframes get-shine { 0%, 45% { transform: translateX(-130%) skewX(-18deg); } 80%, 100% { transform: translateX(360%) skewX(-18deg); } }
 @keyframes get-hop { 0%, 70%, 90%, 100% { transform: translateY(0); } 80% { transform: translateY(-3px); } }
+
+/* the gameplay video: a poster with the gold hex of the step counters as its play button; YouTube's player loads only
+   after the click, so the page stays light and no YouTube cookie comes before it */
+.watch { padding-top: clamp(44px, 6vw, 84px); padding-bottom: 0; }
+.player { position: relative; aspect-ratio: 16 / 9; background: #000; box-shadow: 0 0 0 1px var(--line), 0 30px 70px -30px #000; }
+.player:hover, .player:focus-within { box-shadow: 0 0 0 2px var(--gold), 0 30px 70px -30px #000; }
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player iframe:focus-visible { outline: none; }
+.film { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; color: var(--text); text-decoration: none; }
+.film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.film::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(0deg, rgba(12, 18, 34, .88) 0, rgba(12, 18, 34, .3) 26%, rgba(12, 18, 34, .08) 50%, rgba(12, 18, 34, .22));
+}
+.film:hover img { transform: scale(1.025); }
+.film:focus-visible { outline: none; }
+.play {
+  position: relative; z-index: 2; transition: transform .2s ease;
+  filter: drop-shadow(0 0 10px rgba(243, 216, 152, .45)) drop-shadow(0 8px 14px rgba(0, 0, 0, .55));
+  animation: play-glow 2.8s ease-in-out infinite;
+}
+.play-hex, .play-hex::before { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.play-hex { position: relative; display: grid; place-items: center; width: clamp(70px, 8.6vw, 108px); aspect-ratio: 26 / 30; background: var(--gold-hi); }
+.play-hex::before { content: ""; position: absolute; inset: 5px; background: linear-gradient(var(--gold-hi), var(--gold) 55%, #a8782a); }
+.play-hex svg { position: relative; width: 38%; margin-left: 9%; fill: var(--ink); }
+.film:hover .play, .film:focus-visible .play { transform: scale(1.08); }
+.film:focus-visible .play-hex { outline: 2px solid var(--gold-hi); }
+.film-meta {
+  position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: clamp(10px, 2vw, 22px) clamp(12px, 2.4vw, 26px);
+}
+.film-tag { font: 700 clamp(1rem, 1.7vw, 1.35rem)/1.2 var(--display); color: var(--gold-hi); letter-spacing: .02em; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
+.film-time { flex: none; padding: 3px 9px; background: var(--veil); font: 700 .95rem/1.3 var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.watch-foot { display: flex; justify-content: flex-end; margin-top: 12px; font-size: var(--small); }
+.watch-foot a { display: inline-flex; align-items: center; gap: 6px; padding-block: 6px; text-decoration: none; }
+.watch-foot a:hover { text-decoration: underline; }
+.watch-foot a::after {
+  content: ""; width: 12px; height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23f3d898' stroke-width='1.6'%3E%3Cpath d='M4.5 1.5h6v6M10.5 1.5 1.5 10.5'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+@keyframes play-glow { 50% { filter: drop-shadow(0 0 22px rgba(243, 216, 152, .85)) drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); } }
 
 /* a large picture beside its text */
 .feature { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 30px; align-items: center; margin-bottom: 44px; }
@@ -462,6 +504,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .get, .get-plate::after, .get-icon { animation: none; }
   .face.rolling { animation: none; }
   .arsenal-picture img { transition: none; }
+  .play { animation: none; transition: none; }
+  .film img { transition: none; }
 }
 </style>
 <link rel="canonical" href="https://myk0laus.github.io/ashen-wheels/">
@@ -480,6 +524,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <div class="wrap">
     <a class="mark" href="#top" data-en="Ashen Wheels">Попелясті Колеса</a>
     <nav class="nav" aria-label="Розділи">
+      <a href="#watch" data-en="Video">Відео</a>
       <a href="#journey" data-en="Journey">Похід</a>
       <a href="#schools" data-en="Factions">Фракції</a>
       <a href="#battle" data-en="Machine battle">Бій машин</a>
@@ -497,16 +542,16 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 
 <main id="top">
 <section class="hero">
-  <a class="zoom backdrop" id="hero-picture" href="img/full/hero.jpg" data-cap="Головне меню без інтерфейсу: нічна площа й герої трьох фракцій" data-cap-en="The main menu without its interface: the square at night and heroes of three factions">
+  <div class="backdrop">
     <img src="img/hero.jpg" alt="" width="1920" height="1080">
-  </a>
+  </div>
   <div class="wrap">
     <div class="hero-text">
       <h1 data-en="<span>Ashen</span><span>Wheels</span>"><span>Попелясті</span><span>Колеса</span></h1>
       <p class="tagline" data-en="A turn-based expedition of engineers, heroes and sealed magic">Покрокова експедиція інженерів, героїв і запечатаної магії</p>
       <p data-en="Gather three heroes, build a war machine from modules and drive it through the fog of the Ashen Lands. Where the road is closed, fight machine against machine or go on foot with a hand of cards.">Збери трьох героїв, збудуй із модулів бойову машину й веди її крізь туман Попелястих земель. Де дорогу перекрито, бийся машина на машину або йди пішки з картами в руці.</p>
       <div class="actions">
-        <a class="btn" href="#journey" data-en="Discover the game">Про гру</a>
+        <a class="btn" href="#watch" data-en="Discover the game">Про гру</a>
         <a class="get" id="get-apk" href="https://drive.usercontent.google.com/download?id=1B4L5W0ZsqNytBgUFx7nWHk1m52bx57e1&amp;export=download&amp;confirm=t">
           <span class="get-plate">
             <svg class="get-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -520,6 +565,26 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         </a>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section watch" id="watch">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-en="Watch the game in action">Подивись гру в дії</h2>
+      <p data-en="The first minutes on a phone: the main menu, the tutorial and a machine battle. The game speaks Ukrainian in this video.">Перші хвилини гри на телефоні: головне меню, навчання й бій машин.</p>
+    </div>
+    <div class="player">
+      <a class="film" id="film" href="https://www.youtube.com/watch?v=F7g649AHILk" target="_blank" rel="noopener" data-video="F7g649AHILk" data-label="video">
+        <img src="img/video-poster.jpg" alt="" width="1600" height="900">
+        <span class="play" aria-hidden="true"><span class="play-hex"><svg viewBox="0 0 24 24"><path d="M6 3.5v17L20.5 12z"/></svg></span></span>
+        <span class="film-meta" aria-hidden="true">
+          <span class="film-tag" data-en="Gameplay video">Відео з гри</span>
+          <span class="film-time">11:49</span>
+        </span>
+      </a>
+    </div>
+    <p class="watch-foot"><a href="https://www.youtube.com/watch?v=F7g649AHILk" target="_blank" rel="noopener" data-en="Open on YouTube">Відкрити на YouTube</a></p>
   </div>
 </section>
 
@@ -1059,13 +1124,15 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       out: 'Зменшити', in: 'Збільшити', fit: 'Вмістити в екран', close: 'Закрити', prev: 'Попередня', next: 'Наступна',
       loading: 'Завантаження…', error: 'Картинку не вдалося завантажити. Переглянь наступну.', meters: ' м', reach: 'дістає', near: 'заблизько', far: 'задалеко',
       tiers: ['Критичний провал!', 'Провал', 'Частковий успіх', 'Успіх', 'Тріумф!'],
-      chance: 'Успіх', triumph: 'тріумф', against: 'проти', reroll: 'перекинуто', taken: 'взято', bell: 'Дзвін!', sprouts: 'паростки', ash: 'Попіл', xray: 'Межа рентгена'
+      chance: 'Успіх', triumph: 'тріумф', against: 'проти', reroll: 'перекинуто', taken: 'взято', bell: 'Дзвін!', sprouts: 'паростки', ash: 'Попіл', xray: 'Межа рентгена',
+      video: 'Дивитися відео з гри, 11:49'
     },
     en: {
       out: 'Zoom out', in: 'Zoom in', fit: 'Fit to screen', close: 'Close', prev: 'Previous', next: 'Next',
       loading: 'Loading…', error: 'The picture did not load. Try the next one.', meters: ' m', reach: 'in reach', near: 'too close', far: 'too far',
       tiers: ['Critical failure!', 'Failure', 'Partial success', 'Success', 'Triumph!'],
-      chance: 'Success', triumph: 'triumph', against: 'against', reroll: 'thrown again', taken: 'kept', bell: 'Bell!', sprouts: 'sprouts', ash: 'Ash', xray: 'X-ray edge'
+      chance: 'Success', triumph: 'triumph', against: 'against', reroll: 'thrown again', taken: 'kept', bell: 'Bell!', sprouts: 'sprouts', ash: 'Ash', xray: 'X-ray edge',
+      video: 'Watch the gameplay video, 11:49'
     }
   };
 
@@ -2773,6 +2840,24 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   }
   byId('dc-down').addEventListener('click', function () { setDifficulty(difficulty - 1); });
   byId('dc-up').addEventListener('click', function () { setDifficulty(difficulty + 1); });
+
+  /* ---------- gameplay video: the poster is a plain YouTube link until the click, then the player takes its place ---------- */
+  var film = byId('film');
+  // a page opened from disk sends no referrer and YouTube refuses to embed there, so the link just opens YouTube
+  if (film && /^https?:$/.test(location.protocol)) {
+    film.addEventListener('click', function (event) {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      var frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + film.dataset.video + '?autoplay=1&rel=0&playsinline=1&hl=' + lang;
+      frame.title = TEXT[lang].video;
+      frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture; web-share';
+      frame.setAttribute('allowfullscreen', '');
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      film.parentNode.replaceChild(frame, film);
+      frame.focus();
+    });
+  }
 
   /* ---------- language: Ukrainian lives in the markup, English in data-en ---------- */
   var translated = all('[data-en]');
